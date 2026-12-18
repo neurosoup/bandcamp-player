@@ -79,6 +79,7 @@ describe('ScrobblerService', () => {
             addScrobble: vi.fn(),
             getPendingScrobbles: vi.fn().mockReturnValue([]),
             deleteScrobble: vi.fn(),
+            clearScrobbles: vi.fn(),
         };
 
         (axios.get as any).mockResolvedValue({ data: {} });
@@ -270,11 +271,20 @@ describe('ScrobblerService', () => {
             expect(mockDatabase.addScrobble).not.toHaveBeenCalled();
         });
 
-        it('should queue scrobble if not connected', async () => {
+        it('should not queue scrobbles when no Last.fm account is connected', async () => {
             scrobblerService.disconnect();
             await scrobblerService.scrobble(mockTrack);
             expect(axios.post).not.toHaveBeenCalled();
-            expect(mockDatabase.addScrobble).toHaveBeenCalled();
+            expect(mockDatabase.addScrobble).not.toHaveBeenCalled();
+        });
+
+        it('should drop queued scrobbles on disconnect and when starting without a session', () => {
+            scrobblerService.disconnect();
+            expect(mockDatabase.clearScrobbles).toHaveBeenCalledTimes(1);
+
+            mockDatabase.getSettings.mockReturnValue({ scrobblingEnabled: true });
+            new ScrobblerService(mockDatabase as unknown as Database);
+            expect(mockDatabase.clearScrobbles).toHaveBeenCalledTimes(2);
         });
 
         it('should scrobble online and submit pending scrobbles', async () => {

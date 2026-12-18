@@ -56,6 +56,8 @@ export class ScrobblerService extends EventEmitter {
                 this.sessionKey = null;
                 this.user = null;
             });
+        } else {
+            this.database.clearScrobbles();
         }
     }
 
@@ -267,6 +269,7 @@ export class ScrobblerService extends EventEmitter {
      * Disconnect from Last.fm
      */
     disconnect(): void {
+        this.database.clearScrobbles();
         this.sessionKey = null;
         this.user = null;
         this.database.setSettings({ lastfmSessionKey: undefined });
@@ -331,11 +334,7 @@ export class ScrobblerService extends EventEmitter {
 
         const timestamp = Math.floor(Date.now() / 1000);
 
-        // If not connected, queue for later
-        if (!this.sessionKey) {
-            this.database.addScrobble(track.artist, track.title, track.album, track.duration, timestamp);
-            return;
-        }
+        if (!this.sessionKey) return;
 
         try {
             await this.submitScrobble(track.artist, track.title, track.album, track.duration, timestamp);

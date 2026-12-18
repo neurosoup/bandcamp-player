@@ -869,6 +869,10 @@ export class Database {
     this.db.prepare("DELETE FROM scrobble_queue WHERE id = ?").run(id);
   }
 
+  clearScrobbles(): void {
+    this.db.prepare("DELETE FROM scrobble_queue").run();
+  }
+
   // ---- Collection Cache ----
 
   getCollectionCache(id: string): { data: any; cachedAt: string } | null {
