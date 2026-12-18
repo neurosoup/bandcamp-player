@@ -48,6 +48,19 @@ describe("LoggerService", () => {
     expect(content).toContain("[INFO] Frontend loaded successfully");
   });
 
+  it("should redact secrets before writing main and renderer logs", () => {
+    console.log("Callback: http://localhost:41234/lastfm-callback?token=SECRETTOKEN userId=424242");
+    logger.writeRendererLog("info", "Cookie: identity=SECRETCOOKIE");
+
+    const today = new Date().toISOString().split("T")[0];
+    const main = fs.readFileSync(path.join(tempDir, "logs", `main-${today}.log`), "utf8");
+    const renderer = fs.readFileSync(path.join(tempDir, "logs", `renderer-${today}.log`), "utf8");
+
+    expect(main).not.toMatch(/SECRETTOKEN|424242/);
+    expect(main).toContain("lastfm-callback?[redacted]");
+    expect(renderer).not.toContain("SECRETCOOKIE");
+  });
+
   it("should cleanup log files older than 14 days and obsolete chromecast.log", () => {
     const logsDir = path.join(tempDir, "logs");
 

@@ -97,7 +97,7 @@ export class ScrobblerService extends EventEmitter {
                     const token = urlParams.get('token');
 
                     if (token) {
-                        console.log(`[ScrobblerService] Token extracted: ${token}`);
+                        console.log('[ScrobblerService] Token extracted');
                         try {
                             await this.getSession(token);
                             console.log('[ScrobblerService] Session obtained successfully');

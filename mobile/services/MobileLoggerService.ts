@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as Clipboard from 'expo-clipboard';
+import { redactLogText } from '@shared/log-redaction';
 
 const MAX_LOG_SIZE_BYTES = 2 * 1024 * 1024;
 const TRIMMED_LOG_SIZE_BYTES = 1 * 1024 * 1024;
@@ -82,7 +83,7 @@ export class MobileLoggerService {
     public recordLog(level: string, args: any[]): void {
         try {
             const timestamp = new Date().toISOString();
-            const message = this.formatArgs(args);
+            const message = redactLogText(this.formatArgs(args));
             const line = `[${timestamp}] [${level.toUpperCase()}] ${message}\n`;
 
             this.logBuffer.push(line);

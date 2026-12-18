@@ -89,7 +89,7 @@ export class AuthService {
 
       // Watch for navigation to detect successful login
       this.loginWindow.webContents.on("did-navigate", async (_, url) => {
-        console.log(`Login window navigated to: ${url}`);
+        console.log(`Login window navigated to: ${url.match(/^[a-z]+:\/\/[^/?#]+/i)?.[0] ?? "unknown origin"}`);
 
         let isBandcamp = false;
         let isLogin = false;
@@ -193,8 +193,6 @@ export class AuthService {
 
       // Parse identity cookie to extract user info
       const identityValue = decodeURIComponent(identityCookie.value);
-      console.log(`Identity cookie raw value: ${identityValue.substring(0, 200)}`);
-
       // Try to extract fan_id from identity cookie JSON
       try {
         // Bandcamp identity cookie value sometimes has extra characters or is just a partial JSON
@@ -204,13 +202,11 @@ export class AuthService {
           if (jsonMatch) jsonValue = jsonMatch[1];
         }
 
-        console.log(`Attempting to parse JSON: ${jsonValue}`);
         const identity = JSON.parse(jsonValue);
-        console.log(`Identity parsed: fan_id=${identity.fan_id}, id=${identity.id}`);
         if (identity.fan_id || identity.id) {
           const fanId = String(identity.fan_id || identity.id);
           this.fanIdFromCookie = fanId;
-          console.log(`fanIdFromCookie set to: ${fanId}`);
+          console.log("fanIdFromCookie set");
 
           // We prioritize Menubar API over cookie data for correctness
 
@@ -294,7 +290,7 @@ export class AuthService {
               const user = data.user || data.fan;
 
               if (user && user.username) {
-                console.log(`Found user in menubar API: ${user.username}`);
+                console.log("Found user in menubar API");
 
                 // Construct avatar URL. If it's a fan object, it might only have imageId
                 let avatarUrl = user.photo_url || user.image_url || user.image;

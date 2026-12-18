@@ -1,6 +1,7 @@
 import { app } from "electron";
 import * as fs from "fs";
 import * as path from "path";
+import { redactLogText } from "../../shared/log-redaction";
 
 const MAX_RETENTION_DAYS = 14;
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
@@ -139,7 +140,7 @@ export class LoggerService {
 
         try {
           const timestamp = new Date().toISOString();
-          const formattedMessage = this.formatArgs(args);
+          const formattedMessage = redactLogText(this.formatArgs(args));
           const line = `[${timestamp}] [${level.toUpperCase()}] ${formattedMessage}\n`;
           
           this.writeToMain(line);
@@ -154,7 +155,7 @@ export class LoggerService {
     if (!this.isInitialized) return;
     try {
       const timestamp = new Date().toISOString();
-      const line = `[${timestamp}] [${level.toUpperCase()}] ${message}\n`;
+      const line = `[${timestamp}] [${level.toUpperCase()}] ${redactLogText(message)}\n`;
       this.writeToRenderer(line);
     } catch {
       // Ignore error silently
