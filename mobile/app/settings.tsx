@@ -85,7 +85,7 @@ export default function SettingsScreen() {
     const handleRefreshConfig = async () => {
         setIsRefreshingConfig(true);
         try {
-            await remoteConfigService.fetchLatestConfig();
+            await remoteConfigService.fetchLatestConfig(true);
         } finally {
             setIsRefreshingConfig(false);
         }

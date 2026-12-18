@@ -648,7 +648,7 @@ export function registerIpcHandlers(ipcMain: IpcMain, services: Services) {
     remoteConfigService.get(),
   );
   ipcMain.handle(SYSTEM_CHANNELS.REFRESH_REMOTE_CONFIG, () =>
-    remoteConfigService.fetchLatestConfig(),
+    remoteConfigService.fetchLatestConfig(true),
   );
   ipcMain.handle(SYSTEM_CHANNELS.CHECK_CONNECTIVITY, async () => {
     const isOnline = await checkInternetConnectivity();

@@ -115,10 +115,51 @@ try {
   }
 }
 
-const REMOTE_CONFIG_FETCH_ENABLED = false;
+const REMOTE_CONFIG_AUTO_FETCH_ENABLED = false;
+
+const isBandcampHost = (host: string): boolean =>
+  host === "bandcamp.com" ||
+  host.endsWith(".bandcamp.com") ||
+  host === "bcbits.com" ||
+  host.endsWith(".bcbits.com");
+
+const isLastfmHost = (host: string): boolean =>
+  host === "ws.audioscrobbler.com" || host === "www.last.fm";
+
+function isAllowedUrl(
+  value: unknown,
+  isAllowedHost: (host: string) => boolean,
+): boolean {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      isAllowedHost(url.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
+}
+
+function hasAllowedHosts(data: RemoteConfig): boolean {
+  const bandcampUrls: unknown[] = [
+    ...Object.values(data.endpoints ?? {}),
+    ...(data.radioData?.fallbackUrl === undefined ? [] : [data.radioData.fallbackUrl]),
+  ];
+  if (!bandcampUrls.every((value) => isAllowedUrl(value, isBandcampHost))) {
+    return false;
+  }
+  const lastfmUrls: unknown[] = [data.lastfm?.apiUrl, data.lastfm?.authUrl];
+  return lastfmUrls.every(
+    (value) => value === undefined || isAllowedUrl(value, isLastfmHost),
+  );
+}
 
 const CONFIG_URL =
-  "https://raw.githubusercontent.com/eremef/bandcamp-player/main/remote-config.json";
+  "https://raw.githubusercontent.com/neurosoup/bandcamp-player/privacy/remote-config.json";
 const HASH_URL = `${CONFIG_URL}.hash`;
 
 export class RemoteConfigService {
@@ -154,7 +195,7 @@ export class RemoteConfigService {
   public get(): RemoteConfig {
     // Trigger background refresh if stale (but not when offline)
     if (
-      REMOTE_CONFIG_FETCH_ENABLED &&
+      REMOTE_CONFIG_AUTO_FETCH_ENABLED &&
       !this.offlineMode &&
       Date.now() - this.lastFetchTime > this.CACHE_TTL &&
       !this.isFetching
@@ -166,8 +207,8 @@ export class RemoteConfigService {
     return this.config;
   }
 
-  public async fetchLatestConfig(): Promise<void> {
-    if (!REMOTE_CONFIG_FETCH_ENABLED) return;
+  public async fetchLatestConfig(manual = false): Promise<void> {
+    if (!manual && !REMOTE_CONFIG_AUTO_FETCH_ENABLED) return;
     if (this.offlineMode) {
       console.log(
         "[RemoteConfig] Skipping remote config fetch — offline mode is active",
@@ -268,6 +309,7 @@ export class RemoteConfigService {
         return false;
       if (!data.radioData || !Array.isArray(data.radioData.showIdKeys))
         return false;
+      if (!hasAllowedHosts(data)) return false;
 
       return true;
     } catch {
