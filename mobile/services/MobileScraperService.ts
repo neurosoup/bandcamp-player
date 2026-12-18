@@ -5,6 +5,7 @@ import { mobileDatabase } from './MobileDatabase';
 import { mobileSimulationService } from './MobileSimulationService';
 import { remoteConfigService } from '@shared/remote-config.service';
 import { normalizeBandcampAlbumUrl } from '@shared/discovery-url';
+import { bandcampFetch as fetch } from './bandcamp-fetch';
 
 const RADIO_MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 

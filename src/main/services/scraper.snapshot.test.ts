@@ -29,6 +29,7 @@ describe('ScraperService Snapshots', () => {
             get: vi.fn(),
             post: vi.fn(),
             create: vi.fn().mockReturnThis(),
+            interceptors: { request: { use: vi.fn() } },
         };
         (axios.create as any).mockReturnValue(mockAxios);
 

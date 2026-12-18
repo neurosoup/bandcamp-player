@@ -14,6 +14,7 @@ import type {
 import { EventEmitter } from "events";
 import { remoteConfigService } from "../../shared/remote-config.service";
 import { isBandcampBrowseUrl, normalizeBandcampAlbumUrl } from "../../shared/discovery-url";
+import { isBandcampUrl } from "../../shared/bandcamp-cookie-guard";
 import type { DiscoveryAlbumResult } from "../../shared/discovery-album";
 // ============================================================================
 // Bandcamp Scraper Service
@@ -53,6 +54,10 @@ export class ScraperService extends EventEmitter {
           "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9",
       },
+    });
+    this.http.interceptors.request.use((request) => {
+      if (!isBandcampUrl(request.url ?? "")) request.headers.delete("Cookie");
+      return request;
     });
   }
 
