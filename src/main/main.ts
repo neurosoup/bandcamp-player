@@ -267,7 +267,7 @@ async function initializeServices() {
     remotePort,
   );
 
-  updaterService = new UpdaterService(isDev, database, process.platform === 'darwin');
+  updaterService = new UpdaterService(isDev, database, true);
   discordService = new DiscordService(playerService, database);
 
   // Set up background auto-refresh for the collection
