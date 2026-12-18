@@ -9,19 +9,22 @@ This Privacy Policy applies to the "Beta Player" application (both Desktop and M
 Beta Player is designed to be a private, offline-first music player. 
 - Local Storage (Desktop & Mobile): The app stores your music collection, playback queue, and settings locally on your device (using SQLite and local storage). This data never leaves your device unless explicitly requested by you.
 - Bandcamp Integration: To provide its core functionality, the app connects directly to Bandcamp to fetch your music collection and stream audio. We do not collect or intercept your Bandcamp credentials or browsing habits.
-- Last.fm Scrobbling: If you choose to enable Last.fm scrobbling, the app will transmit your listening history directly to Last.fm. You must authenticate with Last.fm to use this feature.
-- Remote Control (Local Network): The desktop app runs a local WebSocket server, and the mobile app communicates with it over your local network. This communication is strictly local and does not pass through the internet.
+- Last.fm Scrobbling: If you connect a Last.fm account, the app transmits your listening history (artist, track, album, duration, timestamp) directly to Last.fm. Without a connected account nothing is recorded or queued, and disconnecting deletes any queued scrobbles.
+- Discord Rich Presence (Desktop, off by default): if you enable it, the current track title and artist are handed to your local Discord client, which shows them on your Discord profile.
+- Remote Control (Local Network): The desktop app runs a local WebSocket server, and the mobile app communicates with it over your local network. This communication is strictly local and does not pass through the internet. The Android app is built without cleartext (unencrypted) network traffic, so only Secure Mode connections work.
 - Chromecast (Desktop): The desktop app connects to Chromecast devices on your local network to cast audio.
 
 3. Third-Party Services
 The apps interact with the following third-party services:
 - Bandcamp (for fetching and streaming music)
 - Last.fm (for scrobbling, if enabled by the user)
-- GitHub (for checking app updates and fetching remote scraper configuration)
+- GitHub (only when you press the refresh button next to the configuration version in Settings: the app downloads the scraper configuration from this fork's repository and applies it only if every URL in it points to Bandcamp or Last.fm)
+This build does not check for app updates, does not fetch the remote configuration automatically, and does not load fonts or images from Google or Buy Me a Coffee.
 We do not use third-party analytics or crash reporting tools (e.g., Firebase, Google Analytics) that track your behavior.
+Logs are stored locally; cookies, tokens, URL query strings and Bandcamp account identifiers are redacted before they are written.
 
 4. Data Sharing
-We do not sell, trade, or otherwise transfer your personal information to outside parties. All data transmission occurs directly between your device and the respective services (Bandcamp, Last.fm, GitHub) without passing through any intermediate servers owned by us.
+We do not sell, trade, or otherwise transfer your personal information to outside parties. All data transmission occurs directly between your device and the respective services (Bandcamp, Last.fm, and GitHub when you refresh the configuration) without passing through any intermediate servers owned by us.
 
 5. User Consent
 By using Beta Player (Desktop or Mobile), you consent to our privacy policy.
