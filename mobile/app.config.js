@@ -70,7 +70,7 @@ module.exports = {
               '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
               '-keep class * extends androidx.work.InputMerger { <init>(); }',
             ].join('\n'),
-            usesCleartextTraffic: true,
+            usesCleartextTraffic: process.env.BETA_ALLOW_CLEARTEXT === '1',
             permissions: [
               'INTERNET',
               'ACCESS_NETWORK_STATE',
