@@ -115,6 +115,8 @@ try {
   }
 }
 
+const REMOTE_CONFIG_FETCH_ENABLED = false;
+
 const CONFIG_URL =
   "https://raw.githubusercontent.com/eremef/bandcamp-player/main/remote-config.json";
 const HASH_URL = `${CONFIG_URL}.hash`;
@@ -152,6 +154,7 @@ export class RemoteConfigService {
   public get(): RemoteConfig {
     // Trigger background refresh if stale (but not when offline)
     if (
+      REMOTE_CONFIG_FETCH_ENABLED &&
       !this.offlineMode &&
       Date.now() - this.lastFetchTime > this.CACHE_TTL &&
       !this.isFetching
@@ -164,6 +167,7 @@ export class RemoteConfigService {
   }
 
   public async fetchLatestConfig(): Promise<void> {
+    if (!REMOTE_CONFIG_FETCH_ENABLED) return;
     if (this.offlineMode) {
       console.log(
         "[RemoteConfig] Skipping remote config fetch — offline mode is active",
